@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# Project specific outputs & model checkpoints
+outputs/
+*.joblib
+*.pkl
+*.csv
+
+# Data Files (Avoid pushing large binary satellite tracking data)
+data/
+*.dat
+*.csv
+*.dat.*
+
+# IDEs and OS overhead
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
