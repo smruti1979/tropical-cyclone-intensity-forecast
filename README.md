@@ -1,15 +1,47 @@
-# TC intensity POC: ML tendency model + Kalman fusion (DA step)
+# Hybrid Machine Learning and Data Assimilation Framework for Tropical Cyclone Intensity Prediction
+<img width="1408" height="768" alt="pipeline" src="https://github.com/user-attachments/assets/2e6426f5-faa0-40cb-b501-a5960e7dc5e4" />
 
 A lightweight, CPU-only proof of concept combining AI/ML with a data-assimilation-style
 fusion step for tropical cyclone **intensity** forecasting.
+## Pipeline Architecture
+```mermaid
+graph TD
+    %% Define Styles and Colors
+    classDef input fill:#f8f9fa,stroke:#6c757d,stroke-width:2px;
+    classDef process fill:#e8f4fd,stroke:#2b82c9,stroke-width:2px;
+    classDef engine fill:#fef9e7,stroke:#f1c40f,stroke-width:2px;
+    classDef da fill:#f5eef8,stroke:#8e44ad,stroke-width:2px;
+    classDef output fill:#e8f8f5,stroke:#2ecc71,stroke-width:3px,stroke-dasharray: 5 5;
 
-## Pipeline
+    %% Workflow Nodes
+    subgraph 1. Data Ingestion [ships_parser.py]
+        A[Raw SHIPS Tracking Files] -->|Tokenized Text Stream| B(Extract ATCF Storm IDs)
+    end
+    class A,B input;
 
-```
-storm history & predictors -> ML tendency model (XGBoost)
-                            -> background forecast (persistence/climatology)
-observations  ---------------------------------------\
-                                                        -> Kalman fusion (DA step) -> analysis
+    subgraph 2. Feature Engineering [features.py]
+        B --> C[Isolate Environmental Predictors<br>SST, Wind Shear, Mid-level RH]
+        C --> D[Compute 24h Target Tendency<br>ΔWind = VMAX t+24 - VMAX t]
+    end
+    class C,D process;
+
+    subgraph 3. Background Generation [train_model.py]
+        D --> E[ML Engine: XGBoost Regressor]
+        E --> F[Generate Background Forecast State<br>x_b = wind_kt + ml_pred_delta]
+    end
+    class E,F engine;
+
+    subgraph 4. Data Assimilation [kalman_fusion.py]
+        F --> H[Sequential Scalar Kalman Filter]
+        G[Simulated Satellite Obs<br>y with Error Covariance R] --> H
+        H --> I[Calculate Kalman Gain K<br>K = P_b / P_b + R]
+    end
+    class G,H,I da;
+
+    subgraph 5. Evaluation [evaluate.py]
+        I --> J((Optimal Analysis State<br>Final Combined Intensity))
+    end
+    class J output;
 ```
 
 The ML model predicts intensity *tendency* (change over 24h) from environmental
@@ -232,7 +264,7 @@ data gap — verify with `diagnostics.py` before assuming the gap is real.
 Lower R relative to P_b -> analysis leans more on the observation.
 Lower P_b relative to R -> analysis leans more on the ML background.
 
-## Honest scope notes (for your demo narrative)
+## Honest scope notes
 
 This is **not** a full NWP + EnKF/4D-Var cycling system — that needs a
 dynamical model (e.g. WRF) and HPC resources. What's demonstrated here is the
