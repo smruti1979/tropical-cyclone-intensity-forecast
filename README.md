@@ -1,5 +1,5 @@
 # Hybrid Machine Learning and Data Assimilation Framework for Tropical Cyclone Intensity Prediction
-<img width="1408" height="768" alt="pipeline" src="https://github.com/user-attachments/assets/2e6426f5-faa0-40cb-b501-a5960e7dc5e4" />
+<img width="1066" height="847" alt="Bar_Chart" src="https://github.com/user-attachments/assets/be0f70e7-4435-43d7-83b8-47cf9a23e4a0" />
 
 A lightweight, CPU-only proof of concept combining AI/ML with a data-assimilation-style
 fusion step for tropical cyclone **intensity** forecasting.
@@ -15,7 +15,7 @@ graph TD
 
     %% Workflow Nodes
     subgraph 1. Data Ingestion [ships_parser.py]
-        A[Raw SHIPS Tracking Files] -->|Tokenized Text Stream| B(Extract ATCF Storm IDs)
+        A[Raw SHIPS Tracking Files] -->|Tokenized Text Stream| B(Extract Storm IDs)
     end
     class A,B input;
 
